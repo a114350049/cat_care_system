@@ -1,0 +1,40 @@
+# 貓咪照顧管理系統 - Python 依賴文件
+# 文件位置: backend/requirements.txt
+
+# Flask 核心
+Flask==2.3.0
+Werkzeug==2.3.0
+
+# 數據庫
+SQLAlchemy==2.0.0
+Flask-SQLAlchemy==3.0.5
+Flask-Migrate==4.0.4
+
+# 環境變量
+python-dotenv==1.0.0
+
+# 時間處理
+python-dateutil==2.8.2
+pytz==2023.3
+
+# HTTP 請求
+requests==2.31.0
+
+# JWT 認證 (暫未使用)
+PyJWT==2.8.0
+
+# 數據驗證
+marshmallow==3.19.0
+
+# 任務隊列 (可選)
+Celery==5.2.0
+redis==4.5.0
+
+# 日誌
+python-json-logger==2.0.4
+
+# 開發工具
+pytest==7.3.1
+pytest-cov==4.1.0
+black==23.3.0
+flake8==6.0.0
