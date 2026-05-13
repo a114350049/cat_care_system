@@ -11,10 +11,11 @@ class DataValidator:
     @staticmethod
     def validate_username(username):
         """驗證用戶名"""
-        if not username or len(username) < 3 or len(username) > 50:
-            return False, '用戶名長度必須在 3-50 個字符之間'
-        if not re.match(r'^[a-zA-Z0-9_-]+$', username):
-            return False, '用戶名只能包含字母、數字、下劃線和連字符'
+        if not username or len(username) < 2 or len(username) > 50:
+            return False, '用戶名長度必須在 2-50 個字符之間'
+        # 允許中文、英文、數字、底線、連字符
+        if not re.match(r'^[一-鿿㐀-䶿a-zA-Z0-9_-]+$', username):
+            return False, '用戶名只能包含中文、英文、數字、底線和連字符'
         return True, '正確'
     
     @staticmethod

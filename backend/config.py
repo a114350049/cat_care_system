@@ -21,8 +21,6 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False
     SQLALCHEMY_ENGINE_OPTIONS = {
-        'pool_size': 10,
-        'pool_recycle': 3600,
         'pool_pre_ping': True,
     }
     
@@ -142,11 +140,14 @@ class ProductionConfig(Config):
     CACHE_REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379/1')
     
     # 使用環境變量中的密鑰
-    SECRET_KEY = os.getenv('SECRET_KEY')
-    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY')
+    SECRET_KEY = os.getenv('SECRET_KEY', 'prod-secret-key-change-me')
+    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'prod-jwt-secret-key-change-me')
     
-    if not SECRET_KEY or not JWT_SECRET_KEY:
-        raise ValueError('生產環境必須設置 SECRET_KEY 和 JWT_SECRET_KEY')
+    @classmethod
+    def validate(cls):
+        """驗證生產環境配置"""
+        if not os.getenv('SECRET_KEY') or not os.getenv('JWT_SECRET_KEY'):
+            raise ValueError('生產環境必須設置 SECRET_KEY 和 JWT_SECRET_KEY')
 
 
 # ==================== 配置字典 ====================

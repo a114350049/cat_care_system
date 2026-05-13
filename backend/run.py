@@ -2,6 +2,11 @@
 # 文件位置: backend/run.py
 
 import os
+from dotenv import load_dotenv
+
+# 加載環境變量
+load_dotenv()
+
 from app import create_app
 
 

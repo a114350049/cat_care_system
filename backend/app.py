@@ -7,6 +7,7 @@ from datetime import datetime
 from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
+from flask_cors import CORS
 
 # 初始化擴展
 db = SQLAlchemy()
@@ -41,6 +42,16 @@ def create_app(config_name=None):
     db.init_app(app)
     migrate.init_app(app, db)
     
+    # 2.5. 配置 CORS
+    CORS(app, resources={
+        r"/api/*": {
+            "origins": ["http://localhost:5173", "http://localhost:3000", "*"],
+            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+            "supports_credentials": True
+        }
+    })
+    
     with app.app_context():
         # 3. 導入模型
         import_models()
@@ -56,6 +67,40 @@ def create_app(config_name=None):
     
     # 7. 註冊應用命令
     register_cli_commands(app)
+    
+    # 8. 註冊首頁路由
+    @app.route('/api/v1/health', methods=['GET'])
+    def health_check():
+        """健康檢查端點"""
+        return jsonify({
+            'success': True,
+            'status': 'healthy',
+            'timestamp': datetime.now().isoformat(),
+            'version': '1.0.0'
+        }), 200
+    
+    @app.route('/api/v1', methods=['GET'])
+    def api_info():
+        """API 信息"""
+        return jsonify({
+            'success': True,
+            'data': {
+                'name': '貓咪照顧管理系統 API',
+                'version': '1.0.0',
+                'description': '基於進食規律的貓咪健康監測系統',
+                'endpoints': {
+                    'health': '/api/v1/health',
+                    'auth': '/api/v1/auth',
+                    'users': '/api/v1/users',
+                    'cats': '/api/v1/cats',
+                    'feeding': '/api/v1/feeding-records',
+                    'health_metrics': '/api/v1/health-metrics',
+                    'health_assessments': '/api/v1/health-assessments',
+                    'daily_commentaries': '/api/v1/daily-commentaries',
+                    'notifications': '/api/v1/notifications'
+                }
+            }
+        }), 200
     
     logger.info(f'應用已初始化 (環境: {config_name})')
     
@@ -183,45 +228,6 @@ def register_cli_commands(app):
         else:
             print('❌ 已取消')
     
-    logger.info('CLI 命令註冊成功')
-
-
-# ==================== 首頁路由 ====================
-
-@app.route('/api/v1/health', methods=['GET'])
-def health_check():
-    """健康檢查端點"""
-    return jsonify({
-        'success': True,
-        'status': 'healthy',
-        'timestamp': datetime.now().isoformat(),
-        'version': '1.0.0'
-    }), 200
-
-
-@app.route('/api/v1', methods=['GET'])
-def api_info():
-    """API 信息"""
-    return jsonify({
-        'success': True,
-        'data': {
-            'name': '貓咪照顧管理系統 API',
-            'version': '1.0.0',
-            'description': '基於進食規律的貓咪健康監測系統',
-            'endpoints': {
-                'health': '/api/v1/health',
-                'auth': '/api/v1/auth',
-                'users': '/api/v1/users',
-                'cats': '/api/v1/cats',
-                'feeding': '/api/v1/feeding-records',
-                'health_metrics': '/api/v1/health-metrics',
-                'health_assessments': '/api/v1/health-assessments',
-                'daily_commentaries': '/api/v1/daily-commentaries',
-                'notifications': '/api/v1/notifications'
-            }
-        }
-    }), 200
-
 
 if __name__ == '__main__':
     app = create_app()
